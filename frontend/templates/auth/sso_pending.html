@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}University SSO Integration — CampusRecover{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-mortarboard fs-3 text-primary me-2"></i>
+                        <h4 class="mb-0 fw-bold">Official University Single Sign-On (SSO)</h4>
+                    </div>
+                    <span class="badge bg-warning text-dark px-3 py-2">
+                        <i class="bi bi-clock-history me-1"></i>Configuration Pending
+                    </span>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <!-- Status Banner -->
+                    <div class="alert alert-warning border-warning-subtle d-flex align-items-start mb-4" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill fs-3 text-warning me-3 flex-shrink-0"></i>
+                        <div>
+                            <h5 class="alert-heading fw-bold mb-1">Identity Provider Setup Pending IT Provisioning</h5>
+                            <p class="mb-0 small text-dark">
+                                CampusRecover is ready for institutional Single Sign-On (OIDC / SAML 2.0). 
+                                However, production identity-provider endpoints, application registration, and client credentials 
+                                must be authorized and issued directly by the University IT Department. 
+                                Placeholder credentials or fake domains are deliberately not used.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Local Dev Fallback Notice -->
+                    <div class="card bg-light border-0 mb-4">
+                        <div class="card-body">
+                            <h6 class="fw-bold mb-2 text-primary">
+                                <i class="bi bi-key-fill me-1"></i>Current Authentication Method
+                            </h6>
+                            <p class="text-secondary small mb-3">
+                                For local development and campus testing, please continue using the standard 
+                                email and hashed password authentication.
+                            </p>
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-primary fw-semibold">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Proceed to Campus Email Login
+                            </a>
+                            <a href="{{ url_for('auth.register') }}" class="btn btn-outline-secondary fw-semibold ms-2">
+                                <i class="bi bi-person-plus me-1"></i>Register Test Account
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- IT Provisioning Checklist -->
+                    <div class="card border-0 bg-light mb-4">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-3 text-dark">
+                                <i class="bi bi-card-checklist text-primary me-2"></i>University IT Team Provisioning Checklist
+                            </h5>
+                            <p class="text-secondary small mb-3">
+                                To activate official university authentication, the University IT Administrator must complete the following checklist and supply the required configuration parameters:
+                            </p>
+                            <div class="list-group list-group-flush bg-transparent small">
+                                <div class="list-group-item bg-transparent px-0 py-2 d-flex align-items-start">
+                                    <i class="bi bi-check-square-fill text-primary me-2 mt-1"></i>
+                                    <div>
+                                        <strong>1. Protocol Selection:</strong> Confirm whether the campus identity provider will use OpenID Connect (OIDC 1.0) or SAML 2.0 Web SSO.
+                                    </div>
+                                </div>
+                                <div class="list-group-item bg-transparent px-0 py-2 d-flex align-items-start">
+                                    <i class="bi bi-check-square-fill text-primary me-2 mt-1"></i>
+                                    <div>
+                                        <strong>2. Application Registration:</strong> Register CampusRecover as an enterprise web app in the university directory (e.g. Microsoft Entra ID, Google Workspace, Shibboleth).
+                                    </div>
+                                </div>
+                                <div class="list-group-item bg-transparent px-0 py-2 d-flex align-items-start">
+                                    <i class="bi bi-check-square-fill text-primary me-2 mt-1"></i>
+                                    <div>
+                                        <strong>3. Authorized Callback / Redirect URI:</strong> Add <code class="text-primary">{{ callback_url }}</code> to the registered redirect URIs.
+                                    </div>
+                                </div>
+                                <div class="list-group-item bg-transparent px-0 py-2 d-flex align-items-start">
+                                    <i class="bi bi-check-square-fill text-primary me-2 mt-1"></i>
+                                    <div>
+                                        <strong>4. Scopes &amp; User Claims:</strong> Authorize release of standard claims: <code>openid</code>, <code>email</code>, and <code>profile</code> (full name).
+                                    </div>
+                                </div>
+                                <div class="list-group-item bg-transparent px-0 py-2 d-flex align-items-start">
+                                    <i class="bi bi-check-square-fill text-primary me-2 mt-1"></i>
+                                    <div>
+                                        <strong>5. Official University Email Domain:</strong> Provide the approved email domain(s) for account validation (set in <code>ALLOWED_EMAIL_DOMAINS</code>).
+                                    </div>
+                                </div>
+                                <div class="list-group-item bg-transparent px-0 py-2 d-flex align-items-start">
+                                    <i class="bi bi-check-square-fill text-primary me-2 mt-1"></i>
+                                    <div>
+                                        <strong>6. Secure Credentials:</strong> Securely transmit the <code>UNIVERSITY_SSO_CLIENT_ID</code>, <code>UNIVERSITY_SSO_CLIENT_SECRET</code>, and <code>UNIVERSITY_SSO_METADATA_URL</code> to the server deployment environment.
+                                    </div>
+                                </div>
+                                <div class="list-group-item bg-transparent px-0 py-2 d-flex align-items-start">
+                                    <i class="bi bi-shield-lock-fill text-warning me-2 mt-1"></i>
+                                    <div>
+                                        <strong>7. Admin Privilege Boundary:</strong> Acknowledge that SSO authentication grants standard campus user access only. Administrative privileges cannot be automatically granted via SSO claims and must be provisioned via local administrative controls.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IT Integration Specifications Table -->
+                    <h5 class="fw-bold mb-3">
+                        <i class="bi bi-file-earmark-code me-2 text-secondary"></i>Technical Registration Specifications
+                    </h5>
+                    <p class="text-muted small mb-3">
+                        When provisioning this application in the campus identity directory (e.g., Microsoft Entra ID / ADFS, Google Workspace SAML, or Shibboleth), University IT administrators must configure the following:
+                    </p>
+
+                    <div class="table-responsive mb-4">
+                        <table class="table table-bordered table-sm small align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 35%;">Parameter</th>
+                                    <th>Required Application Setting</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="fw-semibold">Application Name</td>
+                                    <td><code>CampusRecover — Lost &amp; Found Portal</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Protocol Support</td>
+                                    <td>OpenID Connect 1.0 (recommended) or SAML 2.0 Web Browser SSO</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Authorized Redirect / Callback URI</td>
+                                    <td><code class="text-primary">{{ callback_url }}</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Required Scopes</td>
+                                    <td><code>openid</code>, <code>email</code>, <code>profile</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Required User Claims / Attributes</td>
+                                    <td>
+                                        <ul class="mb-0 ps-3">
+                                            <li><code>email</code> (Primary campus email)</li>
+                                            <li><code>name</code> (Student / staff full name)</li>
+                                            <li><code>affiliation</code> or <code>roles</code> (student / staff / faculty)</li>
+                                        </ul>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Environment Variables to Provide</td>
+                                    <td>
+                                        <code>UNIVERSITY_SSO_ENABLED=True</code><br>
+                                        <code>UNIVERSITY_SSO_PROVIDER_NAME=&lt;Provider Name&gt;</code><br>
+                                        <code>UNIVERSITY_SSO_METADATA_URL=&lt;OIDC Discovery or SAML Metadata URL&gt;</code><br>
+                                        <code>UNIVERSITY_SSO_CLIENT_ID=&lt;Assigned Client ID&gt;</code><br>
+                                        <code>UNIVERSITY_SSO_CLIENT_SECRET=&lt;Assigned Secret&gt;</code>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-2 border-top">
+                        <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-house me-1"></i>Back to Home
+                        </a>
+                        <span class="text-muted small">
+                            <i class="bi bi-shield-lock me-1"></i>Documentation: <code>docs/sso_integration_guide.md</code>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

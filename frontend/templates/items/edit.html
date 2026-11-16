@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Edit {{ item.title }} — CampusRecover{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0 fw-bold"><i class="bi bi-pencil-square me-2"></i>Edit Item Listing</h4>
+                    <small>Update details, replace image, or change status for this listing.</small>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('items.edit_item', item_id=item.id) }}" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <div class="mb-3">
+                            <label for="title" class="form-label fw-semibold">Item Title</label>
+                            <input type="text" class="form-control" id="title" name="title" value="{{ item.title }}" required>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label for="category" class="form-label fw-semibold">Category</label>
+                                <select class="form-select" id="category" name="category" required>
+                                    {% for cat in categories %}
+                                        <option value="{{ cat }}" {% if item.category == cat %}selected{% endif %}>{{ cat.capitalize() }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="status" class="form-label fw-semibold">Status</label>
+                                <select class="form-select" id="status" name="status" required>
+                                    {% for st in statuses %}
+                                        <option value="{{ st }}" {% if item.status == st %}selected{% endif %}>{{ st.capitalize() }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="location" class="form-label fw-semibold">Location</label>
+                                <input type="text" class="form-control" id="location" name="location" value="{{ item.location }}" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label fw-semibold">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="4" required>{{ item.description }}</textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="photo" class="form-label fw-semibold">Replace Photo (Optional)</label>
+                            {% if item.image_filename %}
+                                <div class="mb-2">
+                                    <small class="text-muted d-block">Current image:</small>
+                                    <img src="{{ url_for('static', filename='images/uploads/' + item.image_filename) }}" alt="Current Photo" class="img-thumbnail" style="max-height: 100px;">
+                                </div>
+                            {% endif %}
+                            <input class="form-control" type="file" id="photo" name="photo" accept="image/*">
+                            <div class="form-text">Uploading a new photo will replace the existing one. Allowed formats: PNG, JPG, JPEG, GIF, WEBP.</div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{{ url_for('items.item_detail', item_id=item.id) }}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary fw-semibold px-4">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}About — CampusRecover{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="fw-bold mb-3">About CampusRecover</h1>
+            <p class="lead text-muted mb-4">
+                A structured, privacy-focused lost-and-found web portal designed for universities.
+            </p>
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-shield-check text-primary me-2"></i>Why Verification & Privacy Matter</h5>
+                    <p class="text-secondary mb-3">
+                        Traditional college lost-and-found boxes or social media groups often lead to false claims, lack of accountability, and public exposure of student personal data.
+                    </p>
+                    <p class="text-secondary mb-0">
+                        CampusRecover introduces <strong>Private Ownership Claims</strong>: when you report an item, anyone claiming it must submit hidden verification proof (serial numbers, lockscreen images, custom identifiers) visible only to the reporter and campus administrators.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-credit-card-2-front text-warning me-2"></i>Student ID Card Privacy Protection</h5>
+                    <p class="text-secondary mb-0">
+                        To protect students against identity theft or unauthorized collection of personal numbers, full cardholder names and ID numbers on found ID cards are masked from the public directory. Only verified claimants can claim and recover their lost cards.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-tags text-primary me-2"></i>Supported Item Categories</h5>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-light text-dark border p-2">ID card</span>
+                        <span class="badge bg-light text-dark border p-2">bag</span>
+                        <span class="badge bg-light text-dark border p-2">laptop</span>
+                        <span class="badge bg-light text-dark border p-2">phone</span>
+                        <span class="badge bg-light text-dark border p-2">books</span>
+                        <span class="badge bg-light text-dark border p-2">bottle</span>
+                        <span class="badge bg-light text-dark border p-2">keys</span>
+                        <span class="badge bg-light text-dark border p-2">earphones</span>
+                        <span class="badge bg-light text-dark border p-2">clothing</span>
+                        <span class="badge bg-light text-dark border p-2">other</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-secondary mb-4 small" role="alert">
+                <i class="bi bi-info-circle me-1"></i>
+                <strong>Notice:</strong> CampusRecover is an independent campus community application built for students and faculty. It does not replace official university SSO or security operations.
+            </div>
+
+            <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+                &larr; Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

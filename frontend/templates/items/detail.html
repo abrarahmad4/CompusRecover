@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.title }} — CampusRecover{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('items.list_items') }}">Directory</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ item.title }}</li>
+        </ol>
+    </nav>
+
+    <!-- Found ID Card Privacy Warning -->
+    {% if item.is_id_card and item.is_found %}
+        <div class="alert alert-warning border-warning shadow-sm mb-4" role="alert">
+            <div class="d-flex align-items-start gap-2">
+                <i class="bi bi-shield-exclamation fs-4 text-warning-emphasis"></i>
+                <div>
+                    <h5 class="alert-heading fw-bold mb-1">Privacy Protected Item: Campus ID Card</h5>
+                    <p class="mb-0 small">
+                        To protect student identity and prevent unauthorized personal data exposure, full identification numbers, card scans, and personal data are strictly masked from public display.
+                        If you are the rightful owner of this card, please submit a private ownership claim below to verify your identity.
+                    </p>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- Main Item Details -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm overflow-hidden mb-4">
+                {% if item.image_filename %}
+                    <div class="bg-dark text-center p-2">
+                        <img src="{{ url_for('static', filename='images/uploads/' + item.image_filename) }}" alt="{{ item.title }}" class="img-fluid rounded" style="max-height: 420px; object-fit: contain;">
+                    </div>
+                {% endif %}
+
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                        <div class="d-flex align-items-center gap-2">
+                            {% if item.item_type == 'lost' %}
+                                <span class="badge bg-danger fs-6 px-3 py-2">
+                                    <i class="bi bi-exclamation-circle me-1"></i>LOST ITEM
+                                </span>
+                            {% else %}
+                                <span class="badge bg-success fs-6 px-3 py-2">
+                                    <i class="bi bi-check-circle me-1"></i>FOUND ITEM
+                                </span>
+                            {% endif %}
+
+                            {% if item.status == 'open' %}
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">Status: Open</span>
+                            {% elif item.status == 'claimed' %}
+                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2">Status: Claimed</span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-3 py-2">Status: Resolved</span>
+                            {% endif %}
+                        </div>
+
+                        <small class="text-muted">
+                            <i class="bi bi-clock me-1"></i>Posted on {{ item.created_at.strftime('%B %d, %Y') }}
+                        </small>
+                    </div>
+
+                    <h2 class="fw-bold mb-3">{{ item.title }}</h2>
+
+                    <div class="row g-3 py-3 border-top border-bottom my-3">
+                        <div class="col-sm-4">
+                            <strong class="text-muted d-block small">Category</strong>
+                            <span class="fw-semibold"><i class="bi bi-tag me-1 text-primary"></i>{{ item.category }}</span>
+                        </div>
+                        <div class="col-sm-4">
+                            <strong class="text-muted d-block small">Campus Location</strong>
+                            <span class="fw-semibold"><i class="bi bi-geo-alt me-1 text-danger"></i>{{ item.location }}</span>
+                        </div>
+                        <div class="col-sm-4">
+                            <strong class="text-muted d-block small">Date Lost / Found</strong>
+                            <span class="fw-semibold"><i class="bi bi-calendar3 me-1 text-info"></i>{{ item.date_lost_or_found or 'Not specified' }}</span>
+                        </div>
+                    </div>
+
+                    <h5 class="fw-bold mt-4 mb-2">Description</h5>
+                    <p class="text-secondary" style="white-space: pre-line; line-height: 1.7;">{{ display_description }}</p>
+                </div>
+            </div>
+
+            <!-- Ownership Claims Section for Reporter or Admin -->
+            {% if is_owner %}
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-shield-check text-primary me-2"></i>Ownership Claims Received ({{ claims|length }})
+                        </h5>
+                        <span class="badge bg-secondary">Confidential Review</span>
+                    </div>
+                    <div class="card-body p-4">
+                        {% if claims %}
+                            <p class="text-muted small mb-3">
+                                Review the private verification proof submitted by claimants. Approve matching claims and confirm handovers once items are returned.
+                            </p>
+                            <div class="d-flex flex-column gap-3">
+                                {% for claim in claims %}
+                                    <div class="border rounded p-3 bg-light">
+                                        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                                            <div>
+                                                <strong>{{ claim.claimant.name }}</strong>
+                                                <small class="text-muted">({{ claim.claimant.email }})</small>
+                                            </div>
+                                            <div>
+                                                {% if claim.status == 'pending' %}
+                                                    <span class="badge bg-warning text-dark">Pending Review</span>
+                                                {% elif claim.status == 'approved' %}
+                                                    <span class="badge bg-success">Claim Approved</span>
+                                                {% elif claim.status == 'handed_over' %}
+                                                    <span class="badge bg-primary">Handover Complete</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger">Rejected</span>
+                                                {% endif %}
+                                                <small class="text-muted ms-2">{{ claim.created_at.strftime('%b %d, %Y') }}</small>
+                                            </div>
+                                        </div>
+
+                                        <div class="p-2 bg-white rounded border mb-2 small">
+                                            <strong class="d-block text-secondary mb-1"><i class="bi bi-lock me-1"></i>Private Verification Proof:</strong>
+                                            <p class="mb-1 text-dark">{{ claim.verification_details }}</p>
+                                            <div class="text-muted small"><strong>Contact:</strong> {{ claim.contact_info or claim.claimant.email }}</div>
+                                        </div>
+
+                                        {% if claim.reviewer_notes %}
+                                            <div class="small text-info mb-2"><strong>Review Note:</strong> {{ claim.reviewer_notes }}</div>
+                                        {% endif %}
+
+                                        <!-- Claim Actions (Authorized Admins Only) -->
+                                        {% if current_user and current_user.role == 'admin' %}
+                                            <form method="POST" action="{{ url_for('items.update_claim_status', claim_id=claim.id) }}" class="mt-2">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <div class="row g-2 align-items-center">
+                                                    <div class="col-md-6">
+                                                        <input type="text" name="reviewer_notes" class="form-control form-control-sm" placeholder="Reviewer notes (optional)" value="{{ claim.reviewer_notes or '' }}">
+                                                    </div>
+                                                    <div class="col-md-6 d-flex gap-1 justify-content-end">
+                                                        <button type="submit" name="status" value="approved" class="btn btn-sm btn-success" {% if claim.status in ['approved', 'handed_over'] %}disabled{% endif %}>
+                                                            <i class="bi bi-check-lg me-1"></i>Approve
+                                                        </button>
+                                                        <button type="submit" name="status" value="handed_over" class="btn btn-sm btn-primary" {% if claim.status != 'approved' %}disabled title="Must approve claim before recording handover"{% endif %}>
+                                                            <i class="bi bi-hand-thumbs-up me-1"></i>Confirm Handover
+                                                        </button>
+                                                        <button type="submit" name="status" value="rejected" class="btn btn-sm btn-outline-danger" {% if claim.status == 'rejected' %}disabled{% endif %}>
+                                                            <i class="bi bi-x-lg me-1"></i>Reject
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        {% else %}
+                                            <div class="small text-muted mt-2 pt-2 border-top">
+                                                <i class="bi bi-shield-lock me-1"></i>Official verification and claim approvals are handled by authorized administrators.
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4 text-muted">
+                                <i class="bi bi-card-checklist fs-2 d-block mb-1"></i>
+                                <span>No ownership claims have been submitted for this item yet.</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Owner Listing Actions -->
+                <div class="card border-warning-subtle shadow-sm mb-4">
+                    <div class="card-header bg-warning-subtle text-dark fw-bold d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-gear-fill me-2"></i>Owner / Administrator Controls</span>
+                        <span class="badge bg-warning text-dark">Authorized</span>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <span class="small text-muted">Manage your listing status or remove it.</span>
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('items.edit_item', item_id=item.id) }}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-pencil me-1"></i>Edit Listing
+                                </a>
+                                <form method="POST" action="{{ url_for('items.delete_item', item_id=item.id) }}" onsubmit="return confirm('Permanently delete this listing?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="bi bi-trash me-1"></i>Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Ownership Claim Form for Non-Owners -->
+            {% if current_user and not is_owner %}
+                {% if item.item_type == 'found' %}
+                    <div class="card border-primary-subtle shadow-sm mb-4">
+                        <div class="card-header bg-primary text-white py-3">
+                            <h5 class="mb-0 fw-bold"><i class="bi bi-patch-question-fill me-2"></i>Is this your item? Submit an Ownership Claim</h5>
+                            <small>Provide private proof only the rightful owner would know.</small>
+                        </div>
+                        <div class="card-body p-4">
+                            {% if user_claim %}
+                                <div class="alert {% if user_claim.status == 'approved' %}alert-success{% elif user_claim.status == 'handed_over' %}alert-primary{% elif user_claim.status == 'rejected' %}alert-danger{% else %}alert-warning{% endif %} mb-0">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <strong><i class="bi bi-info-circle me-1"></i>Your Claim Status: {{ user_claim.status.replace('_', ' ').capitalize() }}</strong>
+                                        <small>{{ user_claim.created_at.strftime('%b %d, %Y') }}</small>
+                                    </div>
+                                    <p class="mb-1 small"><strong>Submitted Verification:</strong> {{ user_claim.verification_details }}</p>
+                                    {% if user_claim.reviewer_notes %}
+                                        <p class="mb-0 small"><strong>Reviewer Message:</strong> {{ user_claim.reviewer_notes }}</p>
+                                    {% endif %}
+                                </div>
+                            {% elif item.status == 'resolved' %}
+                                <div class="alert alert-secondary mb-0">
+                                    <i class="bi bi-check2-all me-1"></i>This item has already been marked as Resolved and handed over to its confirmed owner.
+                                </div>
+                            {% else %}
+                                <form method="POST" action="{{ url_for('items.submit_claim', item_id=item.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                    <div class="mb-3">
+                                        <label for="verification_details" class="form-label fw-semibold">
+                                            Private Verification Proof <span class="text-danger">*</span>
+                                        </label>
+                                        <textarea class="form-control" id="verification_details" name="verification_details" rows="3" placeholder="Describe private identifiers not visible in photos or public description (e.g. lockscreen wallpaper, serial number, student ID number, stickers, bag contents, unique marks)." required></textarea>
+                                        <div class="form-text">
+                                            <i class="bi bi-shield-lock me-1"></i>Your verification details are confidential and visible ONLY to the reporter and campus security.
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="contact_info" class="form-label fw-semibold">Contact Details (Optional)</label>
+                                        <input type="text" class="form-control" id="contact_info" name="contact_info" placeholder="Phone number or institutional email (defaults to your login email)">
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary fw-semibold">
+                                        <i class="bi bi-send me-1"></i>Submit Private Claim
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="card border-0 bg-light shadow-sm mb-4">
+                        <div class="card-body p-3 text-secondary small">
+                            <i class="bi bi-info-circle me-1 text-primary"></i>This item is listed as <strong>Lost</strong>. Ownership claims are submitted for <strong>Found</strong> items. If you have found or recovered this item, please submit a found item report or contact the student through campus services.
+                        </div>
+                    </div>
+                {% endif %}
+            {% elif not current_user %}
+                <div class="card border-0 bg-white shadow-sm mb-4">
+                    <div class="card-body p-4 text-center">
+                        <i class="bi bi-person-lock fs-2 text-primary d-block mb-2"></i>
+                        <h5 class="fw-bold">Sign In to Claim This Item</h5>
+                        <p class="text-muted small mb-3">To prevent fraudulent claims, only authenticated university students and staff can claim items.</p>
+                        <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-primary btn-sm px-4">
+                            Log In to Claim &rarr;
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar / Contact & Verification Info -->
+        <div class="col-lg-4">
+            <!-- Reporter Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3 fw-bold">
+                    <i class="bi bi-person-badge text-primary me-2"></i>Reported By
+                </div>
+                <div class="card-body p-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="icon-circle bg-primary-subtle text-primary">
+                            <i class="bi bi-person fs-3"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-0">{{ item.reporter.name }}</h6>
+                            <span class="badge bg-secondary text-uppercase" style="font-size: 0.7rem;">{{ item.reporter.role }}</span>
+                            <div class="small text-muted mt-1">Campus Community Member</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Safe Handover Notice -->
+            <div class="card border-0 shadow-sm bg-light mb-4">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-2 text-primary">
+                        <i class="bi bi-shield-check me-2"></i>Safe Handover Guidelines
+                    </h6>
+                    <p class="small text-muted mb-3">
+                        For personal security and fair return:
+                    </p>
+                    <ul class="small text-muted ps-3 mb-0">
+                        <li>Always meet at public university hubs: campus library reception or security desk.</li>
+                        <li>Verify matching credentials before handing over property.</li>
+                        <li>Confirm handover on CampusRecover to record resolution.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <a href="{{ url_for('items.list_items') }}" class="btn btn-outline-secondary w-100">
+                &larr; Back to Directory
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

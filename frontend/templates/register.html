@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Register — CampusRecover{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-shield-lock-fill fs-1 text-primary"></i>
+                        <h3 class="fw-bold mt-2">Campus Registration</h3>
+                        <p class="text-muted small">Register with your university email address to report and claim items</p>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('auth.register') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <div class="mb-3">
+                            <label for="name" class="form-label fw-semibold">Full Name</label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ name or '' }}" placeholder="Alex Student" required autofocus>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label fw-semibold">University Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                <input type="email" class="form-control" id="email" name="email" value="{{ email or '' }}" placeholder="student@university.edu" required>
+                            </div>
+                            {% if allowed_domains_hint %}
+                                <div class="form-text text-primary">
+                                    <i class="bi bi-info-circle me-1"></i>Allowed university domains: <strong>{{ allowed_domains_hint }}</strong>
+                                </div>
+                            {% else %}
+                                <div class="form-text">Use your campus institutional email address.</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="role" class="form-label fw-semibold">Campus Role</label>
+                            <select class="form-select" id="role" name="role" required>
+                                <option value="student" {% if role == 'student' %}selected{% endif %}>Student</option>
+                                <option value="staff" {% if role == 'staff' %}selected{% endif %}>Faculty / Staff</option>
+                            </select>
+                            <div class="form-text text-muted">Administrative accounts are provisioned separately by campus security.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="password" class="form-label fw-semibold">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                <input type="password" class="form-control" id="password" name="password" placeholder="At least 6 characters" minlength="6" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                            <i class="bi bi-person-plus me-1"></i>Create Account
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <small class="text-muted">Already registered? <a href="{{ url_for('auth.login') }}">Log in here</a></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

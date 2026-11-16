@@ -1,0 +1,13 @@
+# CampusRecover Dependencies
+Flask>=3.0.0
+Flask-SQLAlchemy>=3.1.0
+Flask-WTF>=1.2.0
+python-dotenv>=1.0.0
+Werkzeug>=3.0.0
+pytest>=8.0.0
+
+# Prepared for Future Phases:
+# Azure Blob Storage (Phase 2 - Photo uploads)
+# azure-storage-blob==12.19.1
+# PostgreSQL Driver (Phase 3 - Cloud database migration)
+# psycopg2-binary==2.9.9

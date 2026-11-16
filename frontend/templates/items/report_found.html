@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Report Found Item — CampusRecover{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-success text-white py-3">
+                    <h4 class="mb-0 fw-bold"><i class="bi bi-check-circle-fill me-2"></i>Report a Found Item</h4>
+                    <small>Thank you for helping keep our university community honest and secure.</small>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-info py-2 px-3 small mb-3">
+                        <i class="bi bi-info-circle me-1"></i>
+                        <strong>Privacy Notice:</strong> If you found an <strong>ID card</strong>, please do not post the student's full ID number, barcode, or sensitive personal data. Full identity will be verified privately through claims.
+                    </div>
+
+                    <form method="POST" action="{{ url_for('items.report_found') }}" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <div class="mb-3">
+                            <label for="title" class="form-label fw-semibold">Item Title</label>
+                            <input type="text" class="form-control" id="title" name="title" value="{{ title or '' }}" placeholder="e.g. Set of keys with blue lanyard, TI-84 Calculator" required autofocus>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label for="category" class="form-label fw-semibold">Category</label>
+                                <select class="form-select" id="category" name="category" required>
+                                    <option value="">Select category...</option>
+                                    {% for cat in categories %}
+                                        <option value="{{ cat }}" {% if category == cat %}selected{% endif %}>{{ cat.capitalize() }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="location" class="form-label fw-semibold">Location Found</label>
+                                <input type="text" class="form-control" id="location" name="location" value="{{ location or '' }}" placeholder="e.g. Cafeteria Table 4, Gymnasium Bench" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="date_lost_or_found" class="form-label fw-semibold">Date Found</label>
+                                <input type="date" class="form-control" id="date_lost_or_found" name="date_lost_or_found" value="{{ date_str or today_date }}">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label fw-semibold">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="4" placeholder="Describe the item general appearance. Tip: Withhold at least one private detail so you can verify the rightful owner." required>{{ description or '' }}</textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="photo" class="form-label fw-semibold">Item Photo (Optional)</label>
+                            <input class="form-control" type="file" id="photo" name="photo" accept="image/*">
+                            <div class="form-text">Allowed formats: PNG, JPG, JPEG, GIF, WEBP.</div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{{ url_for('items.list_items') }}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-success fw-semibold px-4">Submit Found Report</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
